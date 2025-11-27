@@ -17,7 +17,6 @@ dotenv.config();
 const app = express();
 
 app.use(helmet());
-app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
@@ -25,6 +24,8 @@ app.use(cookieParser());
 // Serve uploads statically
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+
+
 app.use('/uploads', (req, res, next) => {
     // allow the Vite dev server origin (frontend)
     res.setHeader('Access-Control-Allow-Origin', 'http://localhost:5173');
@@ -43,6 +44,25 @@ app.use('/api/users', userRoutes);
 app.get('/health', (req, res) => res.json({ ok: true }));
 
 ConnectDB();
+
+const allowed = [
+    'http://localhost:5173',
+    'https://your-netlify-site.netlify.app' // <- replace with your Netlify URL
+];
+
+app.use(cors({
+    origin: function(origin, callback){
+      // allow requests with no origin (e.g. curl, mobile apps)
+      if(!origin) return callback(null, true);
+      if(allowed.indexOf(origin) === -1){
+        const msg = 'The CORS policy for this site does not allow access from the specified Origin.';
+        return callback(new Error(msg), false);
+      }
+      return callback(null, true);
+    },
+    credentials: true,
+    methods: ['GET','POST','PUT','DELETE','OPTIONS']
+  }));
 
 const port = process.env.PORT || 3000;
 
