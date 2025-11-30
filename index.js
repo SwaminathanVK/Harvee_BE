@@ -47,7 +47,7 @@ ConnectDB();
 
 const allowed = [
     'http://localhost:5173',
-    'https://harvee.vercel.app/' 
+    'https://harvee.vercel.app' 
 ];
 
 app.use(cors({
